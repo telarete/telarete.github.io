@@ -39,7 +39,8 @@
   var boot = document.getElementById('boot');
   function ready() { if (!boot) return; boot.className = 'gone'; var b = boot; boot = null; setTimeout(function () { b.remove(); }, 300); }
   // The app sends 'telarete-ready' once it shows a real screen; keep the opening screen until then (at most 20 s).
-  window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') ready(); });
+  var appReady = false;
+  window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') { appReady = true; ready(); } });
   setTimeout(ready, 20000);
   // Keep the screen on while a Telarete timer runs. An iPhone ignores this request from inside the app's frame, so this page holds it.
   // The app sends {t:'telarete-wl', on, until}; this page answers {t:'telarete-wl-state', ok}.
@@ -67,7 +68,18 @@
   var swReg = null, pushSrc = null;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { swReg = r; }).catch(function () {});
   function pushState() { if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported'; return Notification.permission === 'denied' ? 'denied' : Notification.permission === 'granted' ? 'granted' : 'ask'; }
-  function pushTell(m) { try { if (pushSrc) pushSrc.postMessage(m, '*'); } catch (e) {} }
+  function isStand() { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); }
+  function pushTell(m) { if (m && m.t === 'telarete-push-state' && m.standalone == null) m.standalone = isStand(); try { if (pushSrc) pushSrc.postMessage(m, '*'); } catch (e) {} }   // v18.60: every answer says whether we're the Home Screen app
+  function toApp(m) { try { document.getElementById('app').contentWindow.postMessage(m, '*'); } catch (e) {} }
+  // v18.60 (row 178): the service worker tells us when a notification arrives or is tapped; pass it to the app so an open chat updates right away.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data || {}, port = e.ports && e.ports[0];
+    if (d.type === 'push') { toApp({ t: 'telarete-push-in', tag: d.tag || '' }); return; }
+    if (d.type === 'open') { var q = {}; try { new URL(d.url, location.href).searchParams.forEach(function (v, k) { q[k] = v; }); } catch (x) {}
+      var mine = new URLSearchParams(location.search).get('u') || '';
+      if (appReady && (!q.u || !mine || q.u === mine)) { toApp({ t: 'telarete-open', chat: q.chat || '', fr: q.fr || '' }); if (port) port.postMessage('ok'); }
+      else if (port) port.postMessage('no'); } });
+  try { if ('serviceWorker' in navigator && navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages(); } catch (e) {}
   function b64ToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
   function pushSubscribe(key) {
     return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }); }); })
@@ -78,10 +90,12 @@
     var old = document.getElementById('pushbar'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'pushbar';
     d.innerHTML = '<p>🔔 Get a notification when ' + (who ? who.replace(/[<>&"]/g, '') : 'a friend') + ' messages you?</p><div class="r"><button class="n">Not now</button><button class="y">Turn on</button></div>';
-    document.body.appendChild(d);
+    document.body.appendChild(d); pushTell({ t: 'telarete-push-state', state: 'asking' });   // v18.60: the app stops waiting once the bar is up
     d.querySelector('.n').onclick = function () { d.remove(); pushTell({ t: 'telarete-push-state', state: 'later' }); };
     d.querySelector('.y').onclick = function () { d.remove();
-      Notification.requestPermission().then(function (p) { if (p === 'granted') pushSubscribe(key); else pushTell({ t: 'telarete-push-state', state: pushState() }); }); };
+      try { Notification.requestPermission().then(function (p) { if (p === 'granted') pushSubscribe(key); else pushTell({ t: 'telarete-push-state', state: pushState() }); })
+        .catch(function (er) { pushTell({ t: 'telarete-push-state', state: pushState(), err: String(er && er.message || er) }); }); }
+      catch (er) { pushTell({ t: 'telarete-push-state', state: pushState(), err: String(er && er.message || er) }); } };
   }
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
