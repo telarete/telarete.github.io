@@ -35,7 +35,7 @@
   // The app sends 'telarete-ready' once it shows a real screen; keep the opening screen until then (at most 20 s).
   window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') ready(); });
   setTimeout(ready, 20000);
-  document.getElementById('app').src = APP + location.search;
+  document.getElementById('app').src = APP + (location.search ? location.search + '&' : '?') + 'wrap=1';   // tells the app it's opened from this page
 </script>
 </body>
 </html>
