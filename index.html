@@ -13,18 +13,29 @@
 <style>
   html, body { margin: 0; height: 100%; background: #F5F6F8; overflow: hidden; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 13px -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .12em; color: #6B7480; }
+  /* Same look as the app's own opening screen, so there is only one. */
+  #boot { position: fixed; inset: 0; z-index: 2; background: #F5F6F8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: opacity .25s ease; }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  .t { font-size: 22px; font-weight: 700; letter-spacing: .32em; padding-left: .32em; color: #1F2A37; }
+  .bar { width: 120px; height: 3px; border-radius: 3px; background: #E3E7ED; overflow: hidden; }
+  .bar i { display: block; width: 40%; height: 100%; background: #1F2A37; border-radius: 3px; animation: b 1.1s ease-in-out infinite; }
+  @keyframes b { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  .s { color: #6B7480; font-size: 14px; }
 </style>
 </head>
 <body>
-<div id="boot">TELARETE · OPENING…</div>
-<!-- The app itself runs on Google Apps Script; this page only frames it so Google's banner doesn't show. -->
+<div id="boot" aria-label="Opening Telarete"><div class="t">TELARETE</div><div class="bar"><i></i></div><div class="s">Opening…</div></div>
+<!-- The app runs on Google Apps Script; this page frames it so Google's banner doesn't show. -->
 <iframe id="app" title="Telarete" allow="clipboard-write; camera; microphone; fullscreen"></iframe>
 <script>
   var APP = 'https://script.google.com/macros/s/AKfycbzq1JcRde_VtUjWuj3l9iB9ySR1NCXTrwjDUD20bIGUsvs0T2JKcvkxMO5piEW3JAhFhw/exec';
-  var f = document.getElementById('app');
-  f.onload = function () { var b = document.getElementById('boot'); if (b) b.remove(); };
-  f.src = APP + location.search;
+  var boot = document.getElementById('boot');
+  function ready() { if (!boot) return; boot.className = 'gone'; var b = boot; boot = null; setTimeout(function () { b.remove(); }, 300); }
+  // The app sends 'telarete-ready' once it shows a real screen; keep the opening screen until then (at most 20 s).
+  window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') ready(); });
+  setTimeout(ready, 20000);
+  document.getElementById('app').src = APP + location.search;
 </script>
 </body>
 </html>
