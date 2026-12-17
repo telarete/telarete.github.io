@@ -27,7 +27,7 @@
 <body>
 <div id="boot" aria-label="Opening Telarete"><div class="t">TELARETE</div><div class="bar"><i></i></div><div class="s">Opening…</div></div>
 <!-- The app runs on Google Apps Script; this page frames it so Google's banner doesn't show. -->
-<iframe id="app" title="Telarete" allow="clipboard-write; camera; microphone; fullscreen"></iframe>
+<iframe id="app" title="Telarete" allow="clipboard-write; camera; microphone; fullscreen; screen-wake-lock; autoplay"></iframe>
 <script>
   var APP = 'https://script.google.com/macros/s/AKfycbzq1JcRde_VtUjWuj3l9iB9ySR1NCXTrwjDUD20bIGUsvs0T2JKcvkxMO5piEW3JAhFhw/exec';
   var boot = document.getElementById('boot');
@@ -35,6 +35,27 @@
   // The app sends 'telarete-ready' once it shows a real screen; keep the opening screen until then (at most 20 s).
   window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') ready(); });
   setTimeout(ready, 20000);
+  // Keep the screen on while a Telarete timer runs. An iPhone ignores this request from inside the app's frame, so this page holds it.
+  // The app sends {t:'telarete-wl', on, until}; this page answers {t:'telarete-wl-state', ok}.
+  var wl = null, wlOn = false, wlSrc = null, wlUntil = 0, wlT = 0;
+  function wlTell(ok) { try { if (wlSrc) wlSrc.postMessage({ t: 'telarete-wl-state', ok: !!ok }, '*'); } catch (e) {} }
+  function wlGet() {
+    if (!wlOn) return;
+    if (!navigator.wakeLock) { wlTell(false); return; }
+    if (wl && !wl.released) { wlTell(true); return; }
+    navigator.wakeLock.request('screen').then(function (w) { wl = w; wlTell(true); w.addEventListener('release', function () { wl = null; }); })
+      .catch(function () { wlTell(false); });
+  }
+  function wlStop() { wlOn = false; clearTimeout(wlT); try { if (wl) wl.release(); } catch (e) {} wl = null; }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.t !== 'telarete-wl') return;
+    wlSrc = e.source;
+    if (!d.on) { wlStop(); return; }
+    wlOn = true; wlUntil = d.until || 0; clearTimeout(wlT);
+    if (wlUntil) wlT = setTimeout(wlStop, Math.max(0, wlUntil - Date.now()));   // never keep the screen on past the timer, even if the app forgets
+    wlGet();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wlGet(); });   // iPhone drops the lock when you leave the app
   document.getElementById('app').src = APP + (location.search ? location.search + '&' : '?') + 'wrap=1';   // tells the app it's opened from this page
 </script>
 </body>
