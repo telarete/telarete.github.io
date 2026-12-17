@@ -63,6 +63,20 @@
     wlGet();
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wlGet(); });   // iPhone drops the lock when you leave the app
+  // v18.63: the timer bell, rung by this page too (the app's own sound can be blocked inside its frame). 'playback' lets it ring with the silent switch on
+  // (newer iPhones). The page answers {t:'telarete-bell-state', ok} so the app can record whether the bell was heard.
+  var bAC = null;
+  function bCtx() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (x) {} try { bAC = bAC || new (window.AudioContext || window.webkitAudioContext)(); if (bAC.state === 'suspended') bAC.resume(); } catch (x) { bAC = null; } return bAC; }
+  function bTone(c, f, t0, len) { var o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, c.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.5, c.currentTime + t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + len); o.connect(g); g.connect(c.destination); o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + len + 0.05); }
+  ['touchstart', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, bCtx, { passive: true }); });
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d) return;
+    if (d.t === 'telarete-bell-prime') { bCtx(); return; }
+    if (d.t !== 'telarete-bell') return;
+    var c = bCtx(), ok = !!(c && c.state === 'running');
+    if (c) { try { if (d.which === 'one') bTone(c, 528, 0, 1.6); else { bTone(c, 528, 0, 1.6); bTone(c, 660, 1.4, 1.6); bTone(c, 528, 2.8, 2); } } catch (x) { ok = false; } }
+    try { e.source.postMessage({ t: 'telarete-bell-state', ok: ok, st: c ? c.state : 'none' }, '*'); } catch (x) {}
+  });
   // v18.54 real phone notifications. The permission question must be asked by this page (not from inside the app's frame), so the app asks us to show a bar
   // and the tap on "Turn on" happens here. The subscription goes back to the app, which saves it with the Telarete script.
   var swReg = null, pushSrc = null;
