@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#F5F6F8">
 <title>Telarete</title>
 <link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3db_fe0f/512.png">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3db_fe0f/512.png">
 <style>
   html, body { margin: 0; height: 100%; background: #F5F6F8; overflow: hidden; }
@@ -16,6 +17,11 @@
   /* Same look as the app's own opening screen, so there is only one. */
   #boot { position: fixed; inset: 0; z-index: 2; background: #F5F6F8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: opacity .25s ease; }
+  #pushbar { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5; background: #1F2A37; color: #fff; border-radius: 16px; padding: 14px 16px;
+             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  #pushbar p { margin: 0 0 10px; font-size: 15px; line-height: 1.35; }
+  #pushbar .r { display: flex; gap: 8px; } #pushbar button { flex: 1; border: 0; border-radius: 999px; padding: 11px; font-size: 15px; font-weight: 600; }
+  #pushbar .y { background: #22B573; color: #fff; } #pushbar .n { background: rgba(255,255,255,.15); color: #fff; }
   #boot.gone { opacity: 0; pointer-events: none; }
   .t { font-size: 22px; font-weight: 700; letter-spacing: .32em; padding-left: .32em; color: #1F2A37; }
   .bar { width: 120px; height: 3px; border-radius: 3px; background: #E3E7ED; overflow: hidden; }
@@ -56,6 +62,33 @@
     wlGet();
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wlGet(); });   // iPhone drops the lock when you leave the app
+  // v18.54 real phone notifications. The permission question must be asked by this page (not from inside the app's frame), so the app asks us to show a bar
+  // and the tap on "Turn on" happens here. The subscription goes back to the app, which saves it with the Telarete script.
+  var swReg = null, pushSrc = null;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { swReg = r; }).catch(function () {});
+  function pushState() { if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported'; return Notification.permission === 'denied' ? 'denied' : Notification.permission === 'granted' ? 'granted' : 'ask'; }
+  function pushTell(m) { try { if (pushSrc) pushSrc.postMessage(m, '*'); } catch (e) {} }
+  function b64ToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+  function pushSubscribe(key) {
+    return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }); }); })
+      .then(function (s) { pushTell({ t: 'telarete-push-sub', sub: JSON.parse(JSON.stringify(s)) }); })
+      .catch(function (e) { pushTell({ t: 'telarete-push-state', state: pushState(), err: String(e && e.message || e) }); });
+  }
+  function pushBar(key, who) {
+    var old = document.getElementById('pushbar'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'pushbar';
+    d.innerHTML = '<p>🔔 Get a notification when ' + (who ? who.replace(/[<>&"]/g, '') : 'a friend') + ' messages you?</p><div class="r"><button class="n">Not now</button><button class="y">Turn on</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('.n').onclick = function () { d.remove(); pushTell({ t: 'telarete-push-state', state: 'later' }); };
+    d.querySelector('.y').onclick = function () { d.remove();
+      Notification.requestPermission().then(function (p) { if (p === 'granted') pushSubscribe(key); else pushTell({ t: 'telarete-push-state', state: pushState() }); }); };
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.t === 'telarete-push-check') { pushSrc = e.source; var st = pushState(); pushTell({ t: 'telarete-push-state', state: st, standalone: !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) });
+      if (st === 'granted' && d.key) pushSubscribe(d.key); return; }
+    if (d.t === 'telarete-push-ask') { pushSrc = e.source; var s2 = pushState(); if (s2 === 'ask' || s2 === 'granted') { if (s2 === 'granted') pushSubscribe(d.key); else pushBar(d.key, d.who); } else pushTell({ t: 'telarete-push-state', state: s2, standalone: !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) }); }
+  });
   document.getElementById('app').src = APP + (location.search ? location.search + '&' : '?') + 'wrap=1';   // tells the app it's opened from this page
 </script>
 </body>
