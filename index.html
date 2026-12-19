@@ -132,7 +132,30 @@
       if (st === 'granted' && d.key) pushSubscribe(d.key); return; }
     if (d.t === 'telarete-push-ask') { pushSrc = e.source; var s2 = pushState(); if (s2 === 'ask' || s2 === 'granted') { if (s2 === 'granted') pushSubscribe(d.key); else pushBar(d.key, d.who); } else pushTell({ t: 'telarete-push-state', state: s2, standalone: !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) }); }
   });
-  document.getElementById('app').src = APP + (location.search ? location.search + '&' : '?') + 'wrap=1&t0=' + T0;   // v18.100: t0 = when this page started, so the app can log how long Google took   // tells the app it's opened from this page
+  // v18.107 (Vince: "can you do all 4?" — faster loading): the app now loads from this site (app.html, kept on the phone by sw.js) and only asks Google's script for data.
+  // If it hasn't started within 12 s (or ?old=1), the Google copy opens instead, exactly as before (fb=1 so it's counted). wrap=1 tells the app it's inside this page; t0 = when this page started.
+  var QS = (location.search ? location.search + '&' : '?') + 'wrap=1&t0=' + T0, frame = document.getElementById('app'), alive = false, opened = '';
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  window.addEventListener('message', function (e) { if (e.data === 'telarete-alive') alive = true; if (e.data === 'telarete-fallback' && opened === 'new') openGoogle(1); });
+  function openGoogle(fb) { opened = 'google'; frame.src = APP + QS + (fb ? '&fb=1' : ''); }
+  function openNew() { opened = 'new'; frame.src = 'app.html' + QS; setTimeout(function () { if (!alive && opened === 'new') openGoogle(1); }, 12000); }
+  // One-time hand-off: the Google copy kept your saved data (who you are, tips you've seen…) in Google's corner of the phone. A hidden Google copy sends it here once.
+  // If this phone doesn't know who you are yet (an icon without ?u=), wait for it before opening (up to 9 s, once); otherwise it happens quietly after the app is up.
+  var HO = 'telHandoff', P = new URLSearchParams(location.search);
+  function handoff(first, done) {
+    if (lsGet(HO) || P.get('test')) { if (done) done(); return; }
+    var f = document.createElement('iframe'), fin = false; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;border:0;pointer-events:none';
+    function end(d) { if (fin) return; fin = true; window.removeEventListener('message', on); try { f.remove(); } catch (e) {}
+      if (d) { var n = 0; Object.keys(d).forEach(function (k) { if (k.indexOf('soc_') !== 0) return; if (!first && (k === 'soc_queue' || k === 'soc_cache' || k === 'soc_id')) return; if (lsGet(k) === null && d[k] != null) { lsSet(k, String(d[k])); n++; } }); lsSet(HO, String(Date.now()) + ' · ' + n); }
+      if (done) done(); }
+    function on(e) { var d = e.data; if (d && d.t === 'telarete-handoff') end(d.d || {}); }
+    window.addEventListener('message', on); setTimeout(function () { end(null); }, 9000);   // no answer: try again next time
+    f.src = APP + '?ho=1&wrap=1'; document.body.appendChild(f);
+  }
+  if (P.get('old') === '1' || lsGet('telOld') === '1') openGoogle(0);
+  else if (!P.get('u') && !P.get('owner') && !P.get('test') && !P.get('j') && lsGet('soc_id') === null && !lsGet(HO)) handoff(true, openNew);
+  else { openNew(); window.addEventListener('message', function (e) { if (e.data === 'telarete-ready' && !lsGet(HO)) setTimeout(function () { handoff(false); }, 4000); }); }
 </script>
 </body>
 </html>
