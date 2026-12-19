@@ -81,6 +81,15 @@
     if (c) { try { if (d.which === 'one') bTone(c, 528, 0, 1.6); else { bTone(c, 528, 0, 1.6); bTone(c, 660, 1.4, 1.6); bTone(c, 528, 2.8, 2); } } catch (x) { ok = false; } }
     try { e.source.postMessage({ t: 'telarete-bell-state', ok: ok, st: c ? c.state : 'none' }, '*'); } catch (x) {}
   });
+  // v18.91 (Vince: where a food photo was taken): the phone's location, asked by this page (a location question from inside the app's frames may never show).
+  // Only when the app asks — after someone taps 📍 Where? on a food photo. The answer goes straight back to the app; this page keeps nothing.
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.t !== 'telarete-geo') return; var src = e.source;
+    function tell(m) { m.t = 'telarete-geo-ans'; try { src.postMessage(m, '*'); } catch (x) {} }
+    if (!navigator.geolocation) { tell({ ok: false, err: 'unsupported' }); return; }
+    navigator.geolocation.getCurrentPosition(function (p) { tell({ ok: true, la: p.coords.latitude, lo: p.coords.longitude, acc: p.coords.accuracy }); },
+      function (er) { tell({ ok: false, err: er && er.code === 1 ? 'denied' : er && er.code === 3 ? 'timeout' : 'unavailable' }); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 });
+  });
   // v18.54 real phone notifications. The permission question must be asked by this page (not from inside the app's frame), so the app asks us to show a bar
   // and the tap on "Turn on" happens here. The subscription goes back to the app, which saves it with the Telarete script.
   var swReg = null, pushSrc = null;
