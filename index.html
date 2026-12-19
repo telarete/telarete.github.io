@@ -35,6 +35,7 @@
 <!-- The app runs on Google Apps Script; this page frames it so Google's banner doesn't show. -->
 <iframe id="app" title="Telarete" allow="clipboard-write; camera; microphone; fullscreen; screen-wake-lock; autoplay"></iframe>
 <script>
+  var T0 = Math.round((window.performance && performance.timeOrigin) || Date.now());   // v18.100: when this page started loading
   var APP = 'https://script.google.com/macros/s/AKfycbzq1JcRde_VtUjWuj3l9iB9ySR1NCXTrwjDUD20bIGUsvs0T2JKcvkxMO5piEW3JAhFhw/exec';
   var boot = document.getElementById('boot');
   function ready() { if (!boot) return; boot.className = 'gone'; var b = boot; boot = null; setTimeout(function () { b.remove(); }, 300); }
@@ -130,7 +131,7 @@
       if (st === 'granted' && d.key) pushSubscribe(d.key); return; }
     if (d.t === 'telarete-push-ask') { pushSrc = e.source; var s2 = pushState(); if (s2 === 'ask' || s2 === 'granted') { if (s2 === 'granted') pushSubscribe(d.key); else pushBar(d.key, d.who); } else pushTell({ t: 'telarete-push-state', state: s2, standalone: !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) }); }
   });
-  document.getElementById('app').src = APP + (location.search ? location.search + '&' : '?') + 'wrap=1';   // tells the app it's opened from this page
+  document.getElementById('app').src = APP + (location.search ? location.search + '&' : '?') + 'wrap=1&t0=' + T0;   // v18.100: t0 = when this page started, so the app can log how long Google took   // tells the app it's opened from this page
 </script>
 </body>
 </html>
