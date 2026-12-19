@@ -150,7 +150,7 @@
       if (d) { var n = 0; Object.keys(d).forEach(function (k) { if (k.indexOf('soc_') !== 0) return; if (!first && (k === 'soc_queue' || k === 'soc_cache' || k === 'soc_id')) return; if (lsGet(k) === null && d[k] != null) { lsSet(k, String(d[k])); n++; } }); lsSet(HO, String(Date.now()) + ' · ' + n); }
       if (done) done(); }
     function on(e) { var d = e.data; if (d && d.t === 'telarete-handoff') end(d.d || {}); }
-    window.addEventListener('message', on); setTimeout(function () { end(null); }, 9000);   // no answer: try again next time
+    window.addEventListener('message', on); setTimeout(function () { var n = (+lsGet('telHoTries') || 0) + 1; lsSet('telHoTries', n); if (n >= 3) lsSet(HO, 'gave up'); end(null); }, 9000);   // no answer: try again next time, 3 tries at most (a browser signed in to several Google accounts can't open the Google copy at all)
     f.src = APP + '?ho=1&wrap=1'; document.body.appendChild(f);
   }
   if (P.get('old') === '1' || lsGet('telOld') === '1') openGoogle(0);
