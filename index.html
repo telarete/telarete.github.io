@@ -66,6 +66,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wlGet(); });   // iPhone drops the lock when you leave the app
   // v18.63: the timer bell, rung by this page too (the app's own sound can be blocked inside its frame). 'playback' lets it ring with the silent switch on
   // (newer iPhones). The page answers {t:'telarete-bell-state', ok} so the app can record whether the bell was heard.
+  // v18.106 (row 252: the rest bell, one short note, went unheard): the rest bell is now 3 notes at one pitch, as long as the end bell.
   // v18.73 (row 199: the rest beep stopped Spotify): 'playback' only while the app's meditation timer runs (it sends telarete-bell-prime, then telarete-audio 'auto'
   // when it ends). Taps and the rest beep never switch to 'playback', so music keeps playing.
   var bAC = null, bMode = 'auto';
@@ -79,7 +80,7 @@
     if (d.t === 'telarete-audio') { bSet(d.mode === 'playback' ? 'playback' : d.mode === 'ambient' || d.mode === 'transient' ? d.mode : 'auto'); return; }
     if (d.t !== 'telarete-bell') return;
     var c = bCtx(), ok = !!(c && c.state === 'running');
-    if (c) { try { if (d.which === 'one') bTone(c, 528, 0, 1.6); else { bTone(c, 528, 0, 1.6); bTone(c, 660, 1.4, 1.6); bTone(c, 528, 2.8, 2); } } catch (x) { ok = false; } }
+    if (c) { try { if (d.which === 'one') { bTone(c, 528, 0, 1.6); bTone(c, 528, 1.4, 1.6); bTone(c, 528, 2.8, 2); } else { bTone(c, 528, 0, 1.6); bTone(c, 660, 1.4, 1.6); bTone(c, 528, 2.8, 2); } } catch (x) { ok = false; } }
     try { e.source.postMessage({ t: 'telarete-bell-state', ok: ok, st: c ? c.state : 'none' }, '*'); } catch (x) {}
   });
   // v18.91 (Vince: where a food photo was taken): the phone's location, asked by this page (a location question from inside the app's frames may never show).
