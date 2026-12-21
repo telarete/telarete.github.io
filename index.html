@@ -69,15 +69,18 @@
   // v18.106 (row 252: the rest bell, one short note, went unheard): the rest bell is now 3 notes at one pitch, as long as the end bell.
   // v18.73 (row 199: the rest beep stopped Spotify): 'playback' only while the app's meditation timer runs (it sends telarete-bell-prime, then telarete-audio 'auto'
   // when it ends). Taps and the rest beep never switch to 'playback', so music keeps playing.
-  var bAC = null, bMode = 'auto';
+  var bAC = null, bMode = 'ambient';
   function bSet(m) { bMode = m; try { if (navigator.audioSession && navigator.audioSession.type !== m) navigator.audioSession.type = m; } catch (x) {} }
-  function bCtx(prime) { if (prime) bSet('playback'); else if (bMode !== 'playback') bSet(bMode === 'auto' ? 'ambient' : bMode); try { bAC = bAC || new (window.AudioContext || window.webkitAudioContext)(); if (bAC.state === 'suspended') bAC.resume(); } catch (x) { bAC = null; } return bAC; }
+  function bCtx(prime) { if (prime) bSet('playback'); else if (bMode !== 'playback') bSet(bMode === 'transient' ? 'transient' : 'ambient'); try { bAC = bAC || new (window.AudioContext || window.webkitAudioContext)(); if (bAC.state === 'suspended') bAC.resume(); } catch (x) { bAC = null; } return bAC; }
   function bTone(c, f, t0, len) { var o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, c.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.5, c.currentTime + t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + len); o.connect(g); g.connect(c.destination); o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + len + 0.05); }
   ['touchstart', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (bAC && bAC.state === 'suspended' && bMode === 'playback') bCtx(); }, { passive: true }); });
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d) return;
     if (d.t === 'telarete-bell-prime') { bCtx(true); return; }
-    if (d.t === 'telarete-audio') { bSet(d.mode === 'playback' ? 'playback' : d.mode === 'ambient' || d.mode === 'transient' ? d.mode : 'auto'); return; }
+    // v18.122 (Decide 78, row 277: Spotify paused every time Vince came back after a TM timer): after a timer the page goes to 'ambient' (never 'auto') and
+    // pauses its sound engine, so iPhone no longer counts Telarete as playing. The next bell wakes the engine again.
+    if (d.t === 'telarete-audio') { var md = d.mode === 'playback' || d.mode === 'transient' ? d.mode : 'ambient'; bSet(md); if (md === 'ambient' && bAC && bAC.state === 'running') { try { bAC.suspend(); } catch (x) {} } return; }
+    if (d.t === 'telarete-audio-ask') { try { e.source.postMessage({ t: 'telarete-audio-state', mode: bMode, sess: navigator.audioSession ? navigator.audioSession.type : 'none', ctx: bAC ? bAC.state : 'none' }, '*'); } catch (x) {} return; }
     if (d.t !== 'telarete-bell') return;
     var c = bCtx(), ok = !!(c && c.state === 'running');
     if (c) { try { if (d.which === 'one') { bTone(c, 528, 0, 1.6); bTone(c, 528, 1.4, 1.6); bTone(c, 528, 2.8, 2); } else { bTone(c, 528, 0, 1.6); bTone(c, 660, 1.4, 1.6); bTone(c, 528, 2.8, 2); } } catch (x) { ok = false; } }
