@@ -84,7 +84,7 @@
     if (d.t !== 'telarete-bell') return;
     var c = bCtx(), ok = !!(c && c.state === 'running');
     if (c) { try { if (d.which === 'one') { bTone(c, 528, 0, 1.6); bTone(c, 528, 1.4, 1.6); bTone(c, 528, 2.8, 2); } else { bTone(c, 528, 0, 1.6); bTone(c, 660, 1.4, 1.6); bTone(c, 528, 2.8, 2); } } catch (x) { ok = false; } }
-    try { e.source.postMessage({ t: 'telarete-bell-state', ok: ok, st: c ? c.state : 'none' }, '*'); } catch (x) {}
+    try { e.source.postMessage({ t: 'telarete-bell-state', ok: ok, st: c ? c.state : 'none', sess: navigator.audioSession ? String(navigator.audioSession.type) : 'no session' }, '*'); } catch (x) {}   // v18.126 (Decide 81): + the page's sound mode, logged with each bell
   });
   // v18.91 (Vince: where a food photo was taken): the phone's location, asked by this page (a location question from inside the app's frames may never show).
   // Only when the app asks — after someone taps 📍 Where? on a food photo. The answer goes straight back to the app; this page keeps nothing.
