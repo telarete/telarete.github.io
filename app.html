@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built by telarete-app/tools/build-pages.js from src/index.html · v18.132 · do not edit here -->
+<!-- Built by telarete-app/tools/build-pages.js from src/index.html · v18.134 · do not edit here -->
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>Telarete</title><link rel="icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3db_fe0f/512.png"><base target="_top"><meta charset="utf-8">
 <style>
 :root{--navy:#1F2A37;--ink:#10151C;--mute:#6B7480;--line:#E3E7ED;--bg:#F5F6F8;--green:#12B886;--green2:#D3F9E8;--yellow:#FFF3BF;--blue:#1C7ED6;--orange:#E8590C}
@@ -79,6 +79,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .burst.big span{font-size:28px}
 .upcard{background:linear-gradient(160deg,#fff7e6,#fdebc8);border:1.5px solid #e9c98a;text-align:center}.upcard .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:#8a6a2f}
 .gotoday{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(250,247,242,0),var(--bg,#FAF7F2) 30%);z-index:5;margin-top:8px}.hsm .card{box-shadow:none;margin:8px 0}
+body .toast.big,body.lux .toast.big{font-size:19px;font-weight:700;padding:14px 22px;border-radius:16px;z-index:95;line-height:1.3}
 .bedcard{background:#1f2a37;color:#fff}.bedcard .mute{color:#c9d1db}.bedcard .btn{background:#fff;color:#1f2a37}
 .lvl{margin:10px 0 0;text-align:left}.lvl.sm{margin:-4px 0 10px}.lvl .bar{margin:6px 0 4px}.lvl small{font-size:12px}
 .alst{padding-left:20px;font-size:15px;line-height:1.45}.alst li{margin:0 0 8px}
@@ -415,7 +416,7 @@ span[style*="font-size:13px"],span.relink[style*="font-size:13px"]{font-size:15p
 </div></template>
 <script>
 const BOOT = (function () { var q = new URLSearchParams(location.search), g = function (k) { return String(q.get(k) || ''); }, c = function (v, re, n) { return v.replace(re, '').slice(0, n); };
-  return { st: 1, u: c(g('u'), /[^A-Za-z0-9]/g, 20), url: 'https:/' + '/telarete.github.io/', w: g('wrap') ? 1 : 0, t0: Math.max(0, Number(g('t0')) || 0), v: "v18.132 · 2026-12-29 · 🧭 Clearer Today: 📷 Food never hides in Later today; day 1 shows Next, Done and Tomorrow; a tiny win whose moment has passed waits for tomorrow; Go to Today stays on screen; at most one ask a day in week 1; cards now name the habit (slipped, move it); the bed card is readable again; ▶ Again for a 2nd timed session · v18.131 · 2026-12-22 · ⭕ an Oura walk you said no to stays gone, even when the app finishes loading late; changes you make while it loads are kept",
+  return { st: 1, u: c(g('u'), /[^A-Za-z0-9]/g, 20), url: 'https:/' + '/telarete.github.io/', w: g('wrap') ? 1 : 0, t0: Math.max(0, Number(g('t0')) || 0), v: "v18.134 · 2026-12-29 · 👯 Mornings with friends: the morning notification or email says what a friend did yesterday (tap to send a 👏); no notifications? the reminder email now comes when you wake up; a 👯 Add one more friend card when your friend has gone quiet; Week’s invite makes the same promise as Friends · v18.133 · 2026-12-29 · 🏋️ ✓ I did my own workout (a video, a class, yoga or home, no reps to type; paste a video link to fill it in); up to 8 food photos at once; meal guesses follow your own meal times; a superset with uneven sets still gives you a rest; the 🎯 muscles line opens the map; ↕ Reorder takes a slightly wobbly tap · v18.132 · 2026-12-29 · 🧭 Clearer Today: 📷 Food never hides in Later today; day 1 shows Next, Done and Tomorrow; a tiny win whose moment has passed waits for tomorrow; Go to Today stays on screen; at most one ask a day in week 1; cards now name the habit (slipped, move it); the bed card is readable again; ▶ Again for a 2nd timed session · v18.131 · 2026-12-22 · ⭕ an Oura walk you said no to stays gone, even when the app finishes loading late; changes you make while it loads are kept",
     test: g('test') ? 1 : 0, next: 0, owner: c(g('owner'), /[^a-z0-9]/g, 20), j: c(g('j').toUpperCase(), /[^A-Z0-9]/g, 5), jn: '', chat: c(g('chat'), /[^a-z0-9]/g, 20), fr: c(g('fr'), /[^a-z0-9]/g, 20), pr: c(g('pr'), /[^a-z0-9]/g, 10), fb: 0, ho: 0 }; })();
 var T_JS = Date.now();   /* v18.100 (Vince: "make the loading screen even faster"): when the app's script started, to log where the wait is */
 /* v18.41 (Vince: faster first screen) · ask the server for this person's data right away, while the rest of the page is still being read. start() → loadMe() picks it up. */
@@ -457,7 +458,8 @@ const monday = s => { const d = new Date(s + 'T12:00:00'), w = (d.getDay() + 6) 
 const dayName = s => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(s + 'T12:00:00').getDay()];
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 let lastToast = 0;
-function toast(m) { lastToast = Date.now(); const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
+function bigToast(m) { const t = $('#toast'); bigToast.until = 0; toast(m); t.classList.add('big'); bigToast.until = Date.now() + 6000; clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on', 'big'), 6000); }
+function toast(m) { if (Date.now() < (bigToast.until || 0)) return; lastToast = Date.now(); const t0 = $('#toast'); if (t0) t0.classList.remove('big');   /* v18.132: a big message stays up its 6 s */ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); }
 /* 🧪 ?test=1: a brand-new tester every time the link is opened (per-tab storage, its own ids, kept out of the real data). Reloading the same tab keeps your place. */
 const TEST = !!(BOOT && BOOT.test), STORE = () => TEST ? sessionStorage : localStorage, PFX = TEST ? 'soct_' : 'soc_';
 /* v18.59 (Vince: "start over as if from the first screen"): every open of a test link is a brand-new run. */
@@ -471,7 +473,8 @@ const EV = []; let screenNow = '', screenAt = Date.now();
 function preId() { let p = store.get('pre'); if (!p) { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; p = TEST ? 'txp' : 'pre'; for (let i = 0; i < 8; i++) p += c[Math.floor(Math.random() * c.length)]; store.set('pre', p); } return p; }
 const RECENT = [];   // v18.1: the last 20 taps, sent with feedback so Vince sees the steps
 function track(s, a, d, sec) { try { if (typeof tipEv === 'function' && S && S.profile) tipEv(a); } catch (e) {} EV.push({ t: Date.now(), s: s, a: a, d: d || '', sec: sec || '' }); if (a !== 'open') { RECENT.push(new Date().toTimeString().slice(0, 8) + ' ' + s + ' · ' + a + (d ? ' · ' + String(d).slice(0, 60) : '')); if (RECENT.length > 20) RECENT.shift(); } if (EV.length >= 12) flush(); }
-function flush() { if (!EV.length) return; const batch = EV.splice(0, EV.length); call('apiEvents', S.id || preId(), batch).catch(() => { EV.unshift(...batch.slice(-100)); }); }
+/* v18.132 (Decide 109: 49 repeated Events rows Dec 19–27): each event gets an id the first time it's sent; a retry sends the same ids and the server skips ones it already saved. */
+function flush() { if (!EV.length) return; const batch = EV.splice(0, EV.length); batch.forEach(e => { if (!e.k) e.k = Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 7); }); call('apiEvents', S.id || preId(), batch).catch(() => { EV.unshift(...batch.slice(-100)); }); }
 function enter(s) { if (screenNow && screenNow !== s) track(screenNow, 'open', '', Math.round((Date.now() - screenAt) / 1000)); if (screenNow !== s) { screenNow = s; screenAt = Date.now(); } }
 setInterval(flush, 15000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (screenNow) track(screenNow, 'open', 'left app', Math.round((Date.now() - screenAt) / 1000)); screenAt = Date.now(); flush(); } else track(screenNow || 'app', 'return'); });
@@ -583,7 +586,7 @@ function exInfo(name, mus, from) { track('workout', from === 'preview' ? 'exerci
   const pics = X ? `<div class="expics">${[0, 1].slice(0, X[1]).map(k => `<figure><img src="${EXIMG + X[0] + '/' + k + '.jpg'}" alt="${k ? 'End' : 'Start'} position" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${k ? 'End' : 'Start'}</figcaption></figure>`).join('')}</div>
       ${X[2].length ? `<ol class="exsteps">${X[2].map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}<p class="mute" style="font-size:11px;margin:0 0 10px">Pictures: free-exercise-db (public domain). Your gym’s machine may look a little different.</p>` : '';
   if (X) track('workout', 'exercise pictures', name);
-  m.innerHTML = `<div class="sheet" style="max-height:92vh;overflow:auto"><h2 style="margin-top:0">${esc(name)}</h2>${mus ? `<p class="mute" style="margin:-6px 0 12px">🎯 ${esc(String(mus).split(',').map(x => MUSCLE[x] || x).join(' · '))}</p>` : ''}${cue ? `<p style="margin:0 0 12px;font-size:16px"><b>How:</b> ${esc(cue)}</p>` : ''}${pics}`
+  m.innerHTML = `<div class="sheet" style="max-height:92vh;overflow:auto"><h2 style="margin-top:0">${esc(name)}</h2>${mus ? `<p class="mute" role="button" style="margin:-6px 0 12px;cursor:pointer;min-height:32px" onclick='track("workout","muscles · from info",${esc(JSON.stringify(name))});musSheet(${esc(JSON.stringify(name))},${esc(JSON.stringify(mus))})'>🎯 ${esc(String(mus).split(',').map(x => MUSCLE[x] || x).join(' · '))} <span class="relink">›</span></p>` : ''}${cue ? `<p style="margin:0 0 12px;font-size:16px"><b>How:</b> ${esc(cue)}</p>` : ''}${pics}`
     + (X ? `<p style="margin:0 0 10px;font-size:14px;text-align:center"><a class="relink" href="${gl}" target="_blank" rel="noopener" onclick="track('workout','exercise google','${esc(name)}')">More pictures on Google ↗</a></p>` : `<p style="margin:0 0 12px;font-size:15px">Not sure which machine or how it looks? See pictures, then look for the same shape at your gym.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${gl}" target="_blank" rel="noopener" onclick="track('workout','exercise google','${esc(name)}')">🔎 See what it looks like</a>`)
     + `<button class="btn ghost" style="margin-top:8px" id="exix">Close</button></div>`;
   document.body.appendChild(m); m.onclick = e => { if (e.target === m) m.remove(); }; $('#exix').onclick = () => m.remove(); }
@@ -863,7 +866,7 @@ render.held = 0; clearTimeout(render.ht); try { habAddMig(); } catch (e) {}
 const v = S.view, a = $('#app'); render.y = window.scrollY; document.body.classList.toggle('ux2', UX2());
   if (v !== 'loading' && moveGate()) { if (!render.gated) { render.gated = 1; track(v, 'move gate shown'); } a.innerHTML = moveGateView(); try { if (window.top !== window) window.top.postMessage('telarete-ready', '*'); } catch (e) {} return; }   // v18.99: the old address only shows how to move
   if (v !== 'setup') enter(v);
-  a.innerHTML = (VIEWS[v] || VIEWS.today)();
+  a.innerHTML = (VIEWS[v] || VIEWS.today)(); try { fcLink(); } catch (e) {}
   if (document.getElementById('setM')) settingsFill();
   if (document.getElementById('baseM')) baseFill();   // v18.90   // v18.80: an open Settings sheet stays current after a change
   if (v !== 'loading' && !render.told) { render.told = 1; speedLog(); try { if (window.top !== window) window.top.postMessage('telarete-ready', '*'); } catch (e) {} }   /* v18.45.1: our page (telarete.github.io) keeps one opening screen until the app is really showing */
@@ -1670,9 +1673,12 @@ document.addEventListener('pointerup', e => { if (!TR_TAP.t || Date.now() - TR_T
 let SCROLL_AT = 0; document.addEventListener('scroll', () => { SCROLL_AT = Date.now(); }, true);
 document.addEventListener('pointerdown', e => { const b = e.target && e.target.closest && e.target.closest('.robtn'); if (!b) return; RO_TAP.t = Date.now(); RO_TAP.el = b; RO_TAP.clicked = 0; RO_TAP.x = e.clientX || 0; RO_TAP.y = e.clientY || 0; RO_TAP.sc = Date.now() - SCROLL_AT < 500; track(S.view, 'reorder tap', (b.textContent || '').trim().slice(0, 30) + (RO_TAP.sc ? ' · while scrolling' : '')); }, true);
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('.robtn'); if (b) RO_TAP.clicked = 1; }, true);
-document.addEventListener('pointerup', e => { const b = RO_TAP.el; if (!b || Date.now() - RO_TAP.t > 1500) return; const t0 = RO_TAP.t, same = e.target && e.target.closest && e.target.closest('.robtn') === b && !tapMoved(RO_TAP, e), lb = (b.textContent || '').trim().slice(0, 30);
+/* v18.132 (Decide 108, replay ttkb9q2p: ↕ Reorder friends ignored 2 presses, both "moved off"; 4th case): the Reorder buttons allow ~20 px of finger wobble (a real scroll still ends in
+   pointercancel), the log says how far the finger moved, and one press logs at most once. */
+const tapDist = (T, e) => Math.round(Math.max(Math.abs((e.clientX || 0) - T.x), Math.abs((e.clientY || 0) - T.y)));
+document.addEventListener('pointerup', e => { const b = RO_TAP.el; if (!b || Date.now() - RO_TAP.t > 1500 || RO_TAP.up === RO_TAP.t) return; RO_TAP.up = RO_TAP.t; const t0 = RO_TAP.t, dist = tapDist(RO_TAP, e), same = e.target && e.target.closest && e.target.closest('.robtn') === b && dist <= 20, lb = (b.textContent || '').trim().slice(0, 30);
   if (same) setTimeout(() => { if (RO_TAP.t === t0 && !RO_TAP.clicked && RO_TAP.el === b && document.body.contains(b)) { RO_TAP.el = null; track(S.view, 'reorder tap · opened on lift', lb + (RO_TAP.sc ? ' · while scrolling' : '')); b.click(); } }, 300);
-  setTimeout(() => { if (RO_TAP.t === t0 && !RO_TAP.clicked) track(S.view, 'reorder tap · no click', lb + (same ? '' : ' · moved off')); if (RO_TAP.t === t0) RO_TAP.el = null; }, 700); }, true);
+  setTimeout(() => { if (RO_TAP.t === t0 && !RO_TAP.clicked) track(S.view, 'reorder tap · no click', lb + (same ? '' : ' · moved off · ' + dist + ' px')); if (RO_TAP.t === t0) RO_TAP.el = null; }, 700); }, true);
 /* v18.117 (Decide 62, Dec 19 replay vaectcmb: dead and rage taps on the tab bar itself): the iPhone's safe-area strip is now inside the tab buttons, so the whole bar
    switches tabs. A press on the bar that still misses every button is logged with where it landed. */
 document.addEventListener('pointerdown', e => { const t = e.target; if (!t || !t.closest || !t.closest('.nav') || t.closest('.nav button')) return; try { const r = t.closest('.nav').getBoundingClientRect(); track(S.view, 'nav miss', Math.round(e.clientX) + ',' + Math.round(e.clientY - r.top) + ' of ' + Math.round(r.width) + '×' + Math.round(r.height)); } catch (er) {} }, true);
@@ -2693,9 +2699,16 @@ function snackLine() { const p = S.profile, L = logsOf('food', today()); if (!p.
    The snap time is kept, which feeds the first-meal time (v18.29) and the eating rhythm on Week. */
 const FTAGS = [['Breakfast', '🍳'], ['Brunch', '🥐'], ['Lunch', '🥗'], ['Dinner', '🍽️'], ['Snack', '🍎']];
 const ftIcon = m => (FTAGS.find(x => x[0] === m) || ['', '📷'])[1];
-function guessMeal() { const d = new Date(), h = d.getHours() + d.getMinutes() / 60, had = m => logsOf('food', today()).some(l => (l.data || {}).meal === m);
-  if (h < 10) return had('Breakfast') ? 'Snack' : 'Breakfast'; if (h < 12) return had('Breakfast') || had('Brunch') ? 'Snack' : 'Brunch';
-  if (h < 15) return had('Lunch') || (had('Brunch') && h < 13) ? 'Snack' : 'Lunch'; if (h < 17) return 'Snack'; return had('Dinner') ? 'Snack' : 'Dinner'; }
+/* v18.132 (Decide 97, Dolly + Vincent: lunch at 3–5 PM guessed Snack, snacks at 5:29 / 5:51 PM guessed Dinner): the guess follows each person's own meal times (mealAt: today's photo,
+   else their usual time from 3+ days, else from their wake-up). Dinner from ~45 min before their usual dinner; Lunch after 3 PM only within ~3 h of their usual lunch; otherwise Snack.
+   Decide 107 (his 2nd pick of the same dinner, 30 s later, was guessed Snack): a pick within ~15 min of the last food photo keeps that photo's meal. */
+function guessMeal() { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(), L = logsOf('food', today()), had = x => L.some(l => (l.data || {}).meal === x);
+  const last = L.map(l => ({ m: atMin((l.data || {}).at), meal: (l.data || {}).meal })).filter(x => x.m != null && x.meal).sort((a, b) => b.m - a.m)[0]; if (last && m - last.m >= 0 && m - last.m <= 15) return last.meal;
+  const lu = mealAt('lunch'), di = mealAt('dinner');
+  if (di != null && m >= di - 45 && m >= 15 * 60) return had('Dinner') ? 'Snack' : 'Dinner';
+  if (m < 10 * 60) return had('Breakfast') ? 'Snack' : 'Breakfast'; if (m < 12 * 60) return had('Breakfast') || had('Brunch') ? 'Snack' : 'Brunch';
+  if (m < 15 * 60) return had('Lunch') || (had('Brunch') && m < 13 * 60) ? 'Snack' : 'Lunch';
+  return !had('Lunch') && !had('Brunch') && lu != null && Math.abs(m - lu) <= 180 ? 'Lunch' : 'Snack'; }
 function foodCard1() { const L = logsOf('food', today()).slice().sort((a, b) => String((a.data || {}).at || '') < String((b.data || {}).at || '') ? -1 : 1);
   const strip = L.length ? `<div class="fstrip">${L.map((l, i) => { const d = l.data || {}; return `<div class="fit" role="button" style="cursor:pointer" onclick="foodView('',${i})">${d.th ? `<img src="${esc(d.th)}" alt="">` : '<div class="fph">📷</div>'}<small>${ftIcon(d.meal)} ${esc(d.meal || 'Food')}${d.at ? '<br>' + esc(ampm(d.at)) : ''}${d.note ? '<br><i>' + esc(String(d.note).slice(0, 24)) + '</i>' : ''}${EST_BUSY[l.key] ? '<br><span class="spin">⏳</span> estimating…' : fEst(l) ? '<br><b>' + esc(fEstTxt(l)) + '</b>' : ''}</small></div>`; }).join('')}</div><p class="mute" style="font-size:12px;margin:0">Tap a photo to see it big</p>` : '';
   return `<div class="card"><div class="row" style="align-items:baseline${L.length ? `;cursor:pointer" role="button" onclick="track('today','food total tap');foodView('',0)` : ''}"><b style="flex:1">🍽️ Food today</b><span class="mute" style="font-size:13px">${L.length ? L.length + ' photo' + (L.length > 1 ? 's' : '') + fEstDayTxt(today()) : 'snap what you eat'}</span></div>${!L.length && faiCanAsk() && dayNum() > 1 ? '<p style="font-size:16px;margin:4px 0 8px">🔢 Snap it to see calories &amp; protein <span class="mute">(optional)</span></p>' : ''}${strip}<button class="btn green" style="margin-top:8px" onclick="foodSnap('')">📸 Food</button><div class="row" style="margin-top:6px"><button class="btn ghost small" style="flex:1;font-size:14px" onclick="platesOpen()">🗓️ This week’s plates</button><button class="btn ghost small" style="flex:none;font-size:13px" onclick="foodSet(false)">Turn off</button></div><input type="file" id="foodFile" accept="image/&#42;" multiple hidden></div>`; }
@@ -2939,7 +2952,8 @@ function thumbData(dataUrl) { return new Promise(ok => { const im = new Image();
    A thumbnail must be a JPEG under 30 KB: smaller sizes and lower quality until it is; otherwise none (friends then load the photo itself). */
 function thumbFit(u, im) { if (/^data:image\/jpeg/.test(u) && u.length <= 30000) return u; for (const s of [160, 128, 96]) { const c = document.createElement('canvas'), f = s / Math.min(im.width, im.height); c.width = c.height = s; c.getContext('2d').drawImage(im, (s - im.width * f) / 2, (s - im.height * f) / 2, im.width * f, im.height * f);
   for (const q of [0.6, 0.45]) { const v = c.toDataURL('image/jpeg', q); if (/^data:image\/jpeg/.test(v) && v.length <= 30000) return v; } } return ''; }
-function foodSnap(meal, day) { const ask = !meal && !day, keys = [], D = day || today(); meal = meal || guessMeal(); const inp = $('#foodFile') || foodInp(); if (!inp) return; inp.value = ''; inp.onchange = async () => { const files = Array.from(inp.files || []).slice(0, 4); if (!files.length) return; track('today', 'food snap', meal + ' · ' + files.length);
+function foodSnap(meal, day) { const ask = !meal && !day, keys = [], D = day || today(); meal = meal || guessMeal(); const inp = $('#foodFile') || foodInp(); if (!inp) return; inp.value = ''; inp.onchange = async () => { const all = Array.from(inp.files || []), files = all.slice(0, 8), over = all.length - files.length; if (!files.length) return; track('today', 'food snap', meal + ' · ' + files.length);
+    if (over > 0) { track('today', 'food snap · over limit · ' + all.length); setTimeout(() => bigToast('Added 8 photos · tap 📷 Food again for the other ' + over), 900); }   // v18.132 (Decide 107, row 309): was 4, and the rest vanished without a word
     if (!day) {   // v18.119: show the photos and open "What was it?" at once; upload behind it
       for (const f of files) { try { const big = await photoData(f, 1024), th = await thumbData(big), k = meal + '|' + Date.now() + '|' + keys.length; S.logs.push({ date: D, type: 'food', key: k, data: { meal, at: new Date().toTimeString().slice(0, 5), th, file: '' } }); keys.push(k); UPF[k] = fUpload(k, meal, big); } catch (e) {} }
       if (!keys.length) { toast('Couldn’t read that photo — try another'); return; }
@@ -3140,6 +3154,55 @@ function medEnd(early) { const z = S.med; if (!z) return; const late = z.late, m
 function tickHabit(name, i) { const d = today(), key = name + '|' + i, on = logsOf('habit', d).some(l => l.key === key);
   putLog(on ? { date: d, type: 'habit', key, remove: true } : { date: d, type: 'habit', key, data: { done: true, at: new Date().toTimeString().slice(0, 5), stacked: !!((habitByName(name) || {}).after) } }); track('today', on ? 'habit untick' : 'habit tick', name); S.pop = on ? '' : key; if (!on) { S.just = { name, t: Date.now() }; setTimeout(() => { if (S.just && Date.now() - S.just.t >= 1500) { S.just = null; if (S.view === 'today') render(); } }, 1600); } render(); S.pop = ''; if (!on) { celebrate(cheerFor(name) || doneLine()); mmtOffer(name); whyAfterTick(name); } }
 
+
+/* ---- v18.132 (Decide 106, Lili row 308: "upload a workout video that I did so that it analyzes the type of workouts … instead of putting how many reps"; Vince: "Can we try to do
+   the analysis and see how that goes?") ----
+   ✓ I did my own workout: what (📺 Video · 🧘 Yoga/Pilates · 💪 Home · ⚽ Class or sport, with which one (row 294) · ✎ Other), how long, an optional note → saved as a cardio entry, so it
+   counts toward the week like any cardio. 📺 Paste the video link: the server reads the video's title and length. 🎥 Analyze a clip (trial: Vince and Lili first): the phone pulls
+   10 still frames from a short clip, Claude suggests the kind, rough reps (short clips only) and one form tip, and the person checks it before saving. Frames aren't kept. 3 a day. */
+const OWN_K = [['video', '📺', 'Video'], ['yoga', '🧘', 'Yoga or Pilates'], ['home', '💪', 'Home workout'], ['class', '⚽', 'Class or sport'], ['other', '✎', 'Other']];
+const OWN_CLASS = ['Yoga', 'Pilates', 'Spin', 'HIIT', 'Dance', 'Team sport', 'Other'], OWN_MIN = [10, 20, 30, 45];
+const CLIP_TRIAL = ['ebk924vu', '73dz33wy', '3vjtk6rt', 'wc68gqzp', 'r9359jes', 'f6w94gpk'];
+const clipOk = () => !!(S.isOwner || CLIP_TRIAL.includes(S.id));
+const ownToday = () => logsOf('cardio', today()).filter(l => (l.data || {}).own);
+function ownLabel(o) { const k = OWN_K.find(x => x[0] === o.k); return o.k === 'class' && o.which && o.which !== 'Other' ? o.which : o.title ? '📺 ' + o.title.slice(0, 40) : o.k === 'other' && o.note ? o.note.slice(0, 30) : k ? k[2] : 'My workout'; }
+function ownWkBtn() { const L = ownToday(); return `<div class="card" style="padding:12px 16px">${L.length ? `<p style="font-size:16px;margin:0 0 8px">✓ ${L.map(l => esc(l.data.act) + ' · ' + l.data.min + ' min').join(' · ')}</p>` : ''}<button class="btn green" style="font-size:18px" onclick="ownWkOpen()">✓ I did my own workout</button><p class="mute" style="font-size:14px;margin:6px 0 0">A video, a class, yoga or your own routine. No sets or reps to type.</p></div>`; }
+function ownWkOpen() { S.draft.own = { k: '', which: '', min: 0, note: '', link: '', title: '', clip: null }; track('workout', 'own workout open'); ownWkDraw(); }
+function ownSet(k, v) { const o = S.draft.own; if (!o) return; if (o.clip && (k === 'k' || k === 'min')) o.clipEdit = 1; o[k] = v; ownWkDraw(); }
+function ownWkDraw() { const o = S.draft.own; if (!o) return; const ch = (L, cur, key) => `<div class="chips" style="margin-top:6px">${L.map(x => { const v = Array.isArray(x) ? x[0] : x, lb = Array.isArray(x) ? x[1] + ' ' + x[2] : x + (key === 'min' ? ' min' : ''); return `<span class="chip ${cur === v ? 'on' : ''}" style="font-size:16px;padding:10px 14px" onclick='ownSet(${JSON.stringify(key)},${JSON.stringify(v)})'>${esc(lb)}</span>`; }).join('')}</div>`;
+  const busy = S.draft.ownBusy, c = o.clip;
+  sheetM('ownM', `<h2 style="margin-top:0">✓ Your own workout</h2>
+    <p style="font-size:17px;margin:0"><b>What was it?</b></p>${ch(OWN_K, o.k, 'k')}
+    ${o.k === 'class' ? `<p style="font-size:16px;margin:12px 0 0"><b>Which one?</b></p>${ch(OWN_CLASS, o.which, 'which')}` : ''}
+    <p style="font-size:17px;margin:14px 0 0"><b>How long?</b></p>${ch(OWN_MIN.concat(o.min && !OWN_MIN.includes(o.min) ? [o.min] : []), o.min, 'min')}
+    <div style="margin:14px 0 0;padding:12px;border-radius:14px;background:rgba(42,120,194,.08)"><p style="font-size:16px;margin:0"><b>📺 Followed a video?</b> Paste its link</p><div class="row" style="gap:8px;margin-top:6px"><input id="ownLink" inputmode="url" placeholder="youtube.com/…" value="${esc(o.link)}" style="flex:1;font-size:16px" oninput="S.draft.own.link=this.value"><button class="btn small" style="flex:none" onclick="ownLink()">${busy === 'link' ? '⏳' : 'Get it'}</button></div>${o.title ? `<p style="font-size:15px;margin:6px 0 0">✓ ${esc(o.title)}${o.author ? ' · ' + esc(o.author) : ''}</p>` : ''}</div>
+    ${clipOk() ? `<div style="margin:10px 0 0;padding:12px;border-radius:14px;background:rgba(78,139,107,.10)"><p style="font-size:16px;margin:0"><b>🎥 Analyze a clip</b> <span class="mute" style="font-size:13px">· trial</span></p><p class="mute" style="font-size:14px;margin:2px 0 8px">A short clip of you (or of the video you followed). It suggests the kind, rough reps for short clips, and one form tip. You check it before saving. Up to 3 a day.</p>${busy === 'clip' ? '<p style="font-size:16px;margin:0">⏳ Looking at your clip…</p>' : `<button class="btn small" onclick="ownClipPick()">🎥 Pick a clip</button>`}${c ? `<div style="margin-top:10px;font-size:16px"><b>${esc(c.label || 'Workout')}</b> <span class="mute" style="font-size:13px">· ${esc(c.conf || 'medium')} confidence</span>${(c.exercises || []).length ? `<div style="font-size:15px;margin-top:4px">${c.exercises.slice(0, 6).map(x => esc(x.name) + (x.reps ? ' × ' + x.reps : '')).join(' · ')}</div>` : ''}${c.tip ? `<div style="font-size:15px;margin-top:4px">💡 ${esc(c.tip)}</div>` : ''}<div class="mute" style="font-size:13px;margin-top:4px">Not right? Change it above.</div></div>` : ''}</div>` : ''}
+    <input id="ownNote" maxlength="120" placeholder="Note (optional)" value="${esc(o.note)}" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:12px" oninput="S.draft.own.note=this.value">
+    <button class="btn" style="margin-top:12px;font-size:18px" onclick="ownSave()">✓ Save</button>`); }
+function ownGuess(t) { t = String(t || '').toLowerCase(); return /yoga|pilates/.test(t) ? 'yoga' : /class|spin|zumba|dance|soccer|tennis|basketball/.test(t) ? 'class' : /home|no equipment|bodyweight/.test(t) ? 'home' : 'video'; }
+async function ownLink() { const o = S.draft.own, u = String((document.getElementById('ownLink') || {}).value || o.link || '').trim(); if (!u) { toast('Paste the video’s link first'); return; } o.link = u; S.draft.ownBusy = 'link'; ownWkDraw(); const t0 = Date.now();
+  try { const r = await call('apiVideoInfo', S.id, u); S.draft.ownBusy = ''; if (r && r.ok) { o.title = r.title; o.author = r.author || ''; if (!o.k) o.k = ownGuess(r.title); if (r.min) o.min = r.min; track('workout', 'own video link · ok', (r.min ? r.min + ' min · ' : '') + String(r.title).slice(0, 40), Math.round((Date.now() - t0) / 1000)); }
+    else { track('workout', 'own video link · none', (r && r.error) || ''); toast('Couldn’t read that link — pick what it was below'); } } catch (e) { S.draft.ownBusy = ''; toast('No connection — try again'); } ownWkDraw(); }
+function ownClipPick() { let i = document.getElementById('ownClipF'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = 'ownClipF'; i.accept = 'video/' + '*'; i.hidden = true; document.body.appendChild(i); }
+  i.value = ''; i.onchange = () => { const f = (i.files || [])[0]; if (f) ownClip(f); }; track('workout', 'clip pick'); i.click(); }
+async function clipFrames(file, n) { const url = URL.createObjectURL(file), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = url;
+  try { await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('video')); setTimeout(() => no(new Error('timeout')), 15000); });
+    const dur = isFinite(v.duration) ? v.duration : 0, W = v.videoWidth || 640, H = v.videoHeight || 360, sc = Math.min(1, 768 / Math.max(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc); const out = [];
+    for (let k = 0; k < n; k++) { await new Promise(ok => { v.onseeked = ok; v.currentTime = dur ? dur * (k + 0.5) / n : 0; setTimeout(ok, 3000); }); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); out.push(c.toDataURL('image/jpeg', 0.7)); if (!dur) break; }
+    return { frames: out, dur }; } finally { URL.revokeObjectURL(url); } }
+async function ownClip(file) { const o = S.draft.own; if (!o) return; if (file.size > 25 * 1048576) { toast('That clip is over 25 MB — try a shorter one'); track('workout', 'clip analyze · too big', Math.round(file.size / 1048576) + ' MB'); return; }
+  S.draft.ownBusy = 'clip'; ownWkDraw(); const t0 = Date.now(); let fr;
+  try { fr = await clipFrames(file, 10); } catch (e) { S.draft.ownBusy = ''; ownWkDraw(); toast('Couldn’t open that clip'); track('workout', 'clip analyze · failed', 'frames · ' + String(e && e.message || e).slice(0, 40)); return; }
+  try { const r = await call('apiClipAnalyze', S.id, fr.frames, Math.round(fr.dur)); S.draft.ownBusy = ''; const sec = Math.round((Date.now() - t0) / 1000);
+    if (r && r.ok) { o.clip = r; if (!o.k || o.k === 'video') o.k = r.kind || o.k || 'home'; if (r.min && !o.min) o.min = r.min; track('workout', 'clip analyze · ok', (r.label || '') + ' · ' + (r.conf || '') + ' · ' + fr.frames.length + ' frames', sec); }
+    else { track('workout', 'clip analyze · failed', (r && r.error) || 'no', sec); toast(r && r.error === 'cap' ? 'That’s 3 clips today — pick what it was below' : 'Couldn’t analyze it — pick what it was below'); } }
+  catch (e) { S.draft.ownBusy = ''; toast('No connection — try again'); track('workout', 'clip analyze · failed', 'connection'); } ownWkDraw(); }
+function ownSave() { const o = S.draft.own; if (!o) return; const n = document.getElementById('ownNote'); if (n) o.note = n.value.trim();
+  if (!o.k) { toast('Pick what it was'); return; } if (!o.min) { toast('Pick how long'); return; }
+  const act = ownLabel(o), t = today(), at = new Date().toTimeString().slice(0, 5), key = 'Own · ' + act + ' · ' + at;
+  putLog({ date: t, type: 'cardio', key, data: Object.assign({ act, min: o.min, cal: '', effort: 'Easy', at, own: o.k }, o.which ? { which: o.which } : {}, o.note ? { note: o.note } : {}, o.title ? { title: o.title, link: o.link } : {}, o.clip ? { clip: o.clip.label || 1 } : {}) });
+  track('workout', 'own workout save', o.k + (o.which ? ' · ' + o.which : '') + ' · ' + o.min + ' min' + (o.title ? ' · link' : '')); if (o.clip) track('workout', o.clipEdit ? 'clip edit' : 'clip save', act);
+  const m = document.getElementById('ownM'); if (m) m.remove(); S.draft.own = null; render(); celebrate(o.min >= cardioMin() ? '✓ ' + act + ' · ' + o.min + ' min — that counts' : '✓ Saved · ' + o.min + ' min'); }
 /* ---- Workout ---- */
 /* v18.106 (Vincent row 254: "when people click work out for the first time, they choose between cardio workout class or strength training and then it expands"):
    with no workout plan yet, Move first asks which one. Cardio opens the cardio form (strength folds to one line); Strength opens the 7-tap plan questions.
@@ -3149,7 +3212,8 @@ function mvChoice() { const b = (k, ic, t, sub) => `<div class="card" role="butt
   return b('cardio', '🚶', 'Walk, cardio or a class', 'Log minutes. Any pace counts.') + b('strength', '💪', 'Strength training', 'A plan that fits you, home or gym.'); }
 function mvLink(k, t) { return `<div class="card" role="button" style="cursor:pointer;padding:12px 16px" onclick="mvSet('${k}')"><span class="relink" style="font-size:16px">${t}</span></div>`; }
 function mvSet(k) { const p = S.profile; p.mvPick = k; saveProfile(); track('workout', 'move pick', k); if (k === 'strength' && !(p.fit || {}).asked) wqOpen('workout tab'); else render(); }
-function workoutView() {
+function workoutView() { const h = workoutView0(); return S.draft.guide && simpleW() ? h : h.replace(/<\/h1>(<p class="sub"[^>]*>[\s\S]*?<\/p>)?/, m => m + ownWkBtn()); }   /* v18.132 (Decide 106): ✓ I did my own workout on every Move / Workout screen */
+function workoutView0() {
   const p = S.profile, w = workouts(), t = today(), nw = nextWorkout(), doneW = logsOf('workout', t).find(l => !(l.data || {}).base), u = upNext();
   const pickName = S.draft.pick || (doneW ? doneW.key : u ? (u.name === 'Cardio' ? 'Cardio' : u.name || (nw ? nw.name : 'Cardio')) : (week(t).lifts < week(t).liftGoal && nw ? nw.name : 'Cardio'));
   S.draft.pick = pickName;
@@ -3315,7 +3379,10 @@ function tickSet(wn, ex, set, g, load) {
   if (allDone && !S.draft.guide && !((S.draft.wCeleb || {})[wn])) { restStop(); setTimeout(() => workoutDone(wn), 450); return; }
   if (pl && got >= need) celebrate('✓ ' + ex + ' done' + (plan.length ? ' · ' + plan.filter(p => (S.draft[wn] || []).filter(x => x.ex === p.ex[0] && x.done).length < p.ex[1]).length + ' to go' : ''));
   const seq = S.draft.ssSeq = (S.draft.ssSeq || []).concat([{ wn, ex, pi, t: Date.now(), rest: pl ? restSec(pl.ex) : 0 }]).slice(-3);
-  if (pl) { if (ssOn(wn, plan, pi) && plan[pi + 1]) { toast('⇄ Now ' + plan[pi + 1].ex[0] + ' — rest after it'); if (S.draft.guide) guideSS(pi + 1); restStop(); return; }
+  /* v18.132 (Decide 110, row 310: 4 sets of Incline Press + 3 of Row, and no rest after Press set 4): hop to the 2nd move only while it has sets left; otherwise rest as usual. */
+  const bLeft = plan[pi + 1] ? (S.draft[wn] || []).filter(x => x.ex === plan[pi + 1].ex[0] && x.done).length < plan[pi + 1].ex[1] : false;
+  if (pl && ssOn(wn, plan, pi) && plan[pi + 1] && !bLeft) track('workout', 'superset · uneven · rest', ex + ' · ' + got + '/' + need);
+  if (pl) { if (ssOn(wn, plan, pi) && plan[pi + 1] && bLeft) { toast('⇄ Now ' + plan[pi + 1].ex[0] + ' — rest after it'); if (S.draft.guide) guideSS(pi + 1); restStop(); return; }
     const sa = pi > 0 && ssOn(wn, plan, pi - 1) ? plan[pi - 1] : null;   // v18.50 (row 163): 2nd move of a superset → one rest, the longer of the two, says what's next
     if (sa) { const ga = (S.draft[wn] || []).filter(x => x.ex === sa.ex[0] && x.done).length, more = ga < sa.ex[1]; restStart(Math.max(restSec(pl.ex), restSec(sa.ex)), more ? 'then ' + sa.ex[0] + ' set ' + (ga + 1) : ex); }
     else { restStart(restSec(pl.ex), ex); const o = ssDetect(wn, plan, seq); if (o && S.rest) { S.rest.offer = o; const ob = document.getElementById('restbar'); if (ob) ob.remove(); restTick(); track('workout', 'superset offered', o.a + ' + ' + o.b); } }
@@ -4002,6 +4069,13 @@ async function bCheer(kind) { const b = S.buddy; if (!b || !b.id) return; if (se
   b.cout = (b.cout || []).concat([{ d: today(), k: kind }]); render(); celebrate(kind === 'wave' ? '👋 Waved at ' + b.name : '👏 Cheer sent to ' + b.name);
   try { const r = await call('apiBuddyCheer', S.id, kind, today()); fUp(r); if (r && r.buddy) S.buddy = r.buddy; else if (r && r.error === 'nobuddy') S.buddy = { code: b.code }; render(); } catch (e) { queue(['apiBuddyCheer', S.id, kind, today()]); } }
 /** Private note when the buddy has been quiet 5+ days (pair at least 5 days old). Only you see it; nothing is broken without you choosing. */
+/* v18.133 (weekly pattern W10): the morning push / email line "👯 Lili did 3 ✓ yesterday · 👏" opens Telarete with &fc=<friend>: one 👏 goes to that friend (once a day). */
+function fcLink() { if (fcLink.done || !S.loaded) return; const fid = String(new URLSearchParams(location.search).get('fc') || '').replace(/[^a-z0-9]/g, ''); if (!fid) { fcLink.done = 1; return; }
+  const f = FR().find(x => x.id === fid); fcLink.n = (fcLink.n || 0) + 1; if (!f) { if (fcLink.n > 5) fcLink.done = 1; return; } fcLink.done = 1; if (store.get('fc_' + fid) === today()) return; store.set('fc_' + fid, today());
+  setTimeout(() => { track('today', 'friend line cheer', f.name); fCheer(fid, 'cheer'); }, 400); }
+/* v18.133 (W10): your only friend has been quiet for 2+ days → "👯 Add one more friend" on Friends, so one quiet person doesn't end your streak. */
+function oneMoreCard() { const F = FR(); if (F.length !== 1) return ''; const f = F[0], t = today(); if (bOn(f, t) || bOn(f, addDays(t, -1)) || bOn(f, addDays(t, -2))) return ''; if (!oneMoreCard.t) { oneMoreCard.t = 1; track('friends', 'one more friend shown', f.name); }
+  return `<div class="card" style="border:2px solid var(--green)"><b style="font-size:19px">👯 Add one more friend</b><p style="font-size:16px;margin:4px 0 10px">${esc(f.name)} has been quiet for a few days. A second friend keeps you both going.</p><button class="btn" onclick="track('friends','one more friend invite');bInvite('friends')">Invite a friend</button></div>`; }
 function bQuietDue() { if (!paired()) return false; const b = S.buddy, p = S.profile || {}, t = today(); if (!b.since || b.since > addDays(t, -5)) return false;
   if (p.quietSnooze && p.quietSnooze > addDays(t, -5)) return false; for (let i = 0; i < 5; i++) if (bOn(b, addDays(t, -i))) return false; return true; }
 function bQuietCard() { const n = esc(S.buddy.name); return `<div class="card binv"><b class="bh">${n}’s been quiet</b><p class="mute" style="margin:4px 0 10px;font-size:14px">No Reflection Time for 5 days. Only you see this.</p>
@@ -4248,7 +4322,7 @@ function friendsView() { const p = S.profile, F = FR(), code = (S.buddy || {}).c
     <p class="mute" style="font-size:12px;margin:6px 0 0">5 letters or numbers, never O, 0, I, 1 or L</p>${code ? `<p style="font-size:16px;margin:10px 0 0">Your code: <span class="relink" role="button" style="font-size:20px;font-weight:800;letter-spacing:.08em;padding:6px 0" onclick="codeCopy()">${esc(code)}</span> <span class="mute" style="font-size:13px">· tap to copy</span></p>` : ''}</div>`;   /* v18.42 (row 145, Lili): no ＋ on the heading, the code box is always there, look-alike letters explained */
   /* v18.61 (Mia couldn't find Vince's message): opening Friends no longer marks messages read — only opening that chat does. */
   const ph = photoLine() + (F.length ? pushLine() : '');   // v18.132 (walkthrough 3): the card only draws when it has a line
-  return `<h1>Friends</h1><p class="sub">${F.length === 1 ? 'You and ' + esc(F[0].name) : F.length ? 'You + ' + F.length + ' friends' : 'Swap habits with people you like'}</p>${fNextBar()}${F.length ? '' : add}${askCard()}${F.length && !p.fNoteSeen && shareH() ? fNoteCard() : ''}${ph.replace(/<[^>]*>/g, '').trim() ? `<div class="card" style="padding:6px 16px">${ph}</div>` : ''}${fdAskCard()}${grpInvCard()}${qotdCard('friends')}${grpSection()}${brdAsk()}${brdCard()}${shareFold() ? '' : shareTop()}${mmtMine()}${fKey()}${fOrdered().map(friendCard).join('')}${fReorderBtn()}${shareFold() ? shareLine() : ''}${F.length ? add : ''}`; }   // v18.1 · v18.132 (walkthrough 6): with 0 friends Add a friend is the first card01 (Vincent row 248: "Why is this here?"): no standalone ＋ Add your own habit; each friend card keeps "＋ Add one of these or your own"
+  return `<h1>Friends</h1><p class="sub">${F.length === 1 ? 'You and ' + esc(F[0].name) : F.length ? 'You + ' + F.length + ' friends' : 'Swap habits with people you like'}</p>${fNextBar()}${F.length ? oneMoreCard() : add}${askCard()}${F.length && !p.fNoteSeen && shareH() ? fNoteCard() : ''}${ph.replace(/<[^>]*>/g, '').trim() ? `<div class="card" style="padding:6px 16px">${ph}</div>` : ''}${fdAskCard()}${grpInvCard()}${qotdCard('friends')}${grpSection()}${brdAsk()}${brdCard()}${shareFold() ? '' : shareTop()}${mmtMine()}${fKey()}${fOrdered().map(friendCard).join('')}${fReorderBtn()}${shareFold() ? shareLine() : ''}${F.length ? add : ''}`; }   // v18.1 · v18.132 (walkthrough 6): with 0 friends Add a friend is the first card01 (Vincent row 248: "Why is this here?"): no standalone ＋ Add your own habit; each friend card keeps "＋ Add one of these or your own"
 /* v18.45 (Vince row 151 "How do we message each other?"; his pick: start with asking about a habit). Messages ride with the friend data (last 14 days, 20 per friend); unread = newer than msgSeen. */
 const MSG_Q = ['How do you stick to it?', 'What time do you do it?', 'Any tips?'];
 const msgSeenAt = fid => ((S.profile || {}).msgSeen || {})[fid] || '';
