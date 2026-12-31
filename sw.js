@@ -47,7 +47,7 @@ self.addEventListener('notificationclick', e => {
       // v18.60: ask the open page to show it (no reload). Only if it doesn't answer quickly (older page, app still loading) do we reload with the link.
       const ok = await new Promise(res => { try { const ch = new MessageChannel(); const tm = setTimeout(() => res(false), 1500); ch.port1.onmessage = ev => { clearTimeout(tm); res(ev.data === 'ok'); }; c.postMessage({ type: 'open', url }, [ch.port2]); } catch (err) { res(false); } });
       try { await c.focus(); } catch (err) {}
-      if (!ok) { try { await c.navigate(url); } catch (err) {} }
+      if (!ok) { let nav = null; try { nav = await c.navigate(url); } catch (err) {} if (!nav) return self.clients.openWindow(url); }   // v18.160 (Decide 164): a frozen page that can't be sent to → open the link fresh
       return; } }
     return self.clients.openWindow(url);
   })());

@@ -45,7 +45,8 @@
   function ready() { if (!boot) return; boot.className = 'gone'; var b = boot; boot = null; setTimeout(function () { b.remove(); }, 300); }
   // The app sends 'telarete-ready' once it shows a real screen; keep the opening screen until then (at most 20 s).
   var appReady = false;
-  window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') { appReady = true; ready(); } });
+  var pendOpen = null;   // v18.160 (Decide 164, Vincent row 354): a notification tapped while the app is still starting is kept and delivered once it's ready
+  window.addEventListener('message', function (e) { if (e.data === 'telarete-ready') { appReady = true; ready(); if (pendOpen) { var po = pendOpen; pendOpen = null; setTimeout(function () { toApp(po); }, 300); } } });
   setTimeout(ready, 20000);
   // Keep the screen on while a Telarete timer runs. An iPhone ignores this request from inside the app's frame, so this page holds it.
   // The app sends {t:'telarete-wl', on, until}; this page answers {t:'telarete-wl-state', ok}.
@@ -113,7 +114,9 @@
     if (d.type === 'push') { toApp({ t: 'telarete-push-in', tag: d.tag || '' }); return; }
     if (d.type === 'open') { var q = {}; try { new URL(d.url, location.href).searchParams.forEach(function (v, k) { q[k] = v; }); } catch (x) {}
       var mine = new URLSearchParams(location.search).get('u') || '';
-      if (appReady && (!q.u || !mine || q.u === mine)) { toApp({ t: 'telarete-open', chat: q.chat || '', fr: q.fr || '' }); if (port) port.postMessage('ok'); }
+      var same = !q.u || !mine || q.u === mine, msg = { t: 'telarete-open', chat: q.chat || '', fr: q.fr || '', pend: appReady ? 0 : 1 };
+      if (same && appReady) { toApp(msg); if (port) port.postMessage('ok'); }
+      else if (same && (q.chat || q.fr)) { pendOpen = msg; if (port) port.postMessage('ok'); }
       else if (port) port.postMessage('no'); } });
   try { if ('serviceWorker' in navigator && navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages(); } catch (e) {}
   function b64ToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
