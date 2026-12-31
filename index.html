@@ -36,6 +36,10 @@
 <iframe id="app" title="Telarete" allow="clipboard-write; camera; microphone; fullscreen; screen-wake-lock; autoplay"></iframe>
 <script>
   var T0 = Math.round((window.performance && performance.timeOrigin) || Date.now());   // v18.100: when this page started loading
+  // v18.149 (Decide 136): when this script started (WS) and how long the page was hidden before the app opened, so a slow open can be split into before-wrapper, wrapper→app and hidden.
+  var WS = Date.now(), WV = document.hidden ? 'h' : '', WH = 0, WHa = document.hidden ? WS : 0;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (!WHa) WHa = Date.now(); } else if (WHa) { WH += Date.now() - WHa; WHa = 0; } });
+  function wq() { return '&ws=' + WS + '&wh=' + (WH + (WHa ? Date.now() - WHa : 0)) + (WV ? '&wv=h' : ''); }
   var APP = 'https://script.google.com/macros/s/AKfycbzq1JcRde_VtUjWuj3l9iB9ySR1NCXTrwjDUD20bIGUsvs0T2JKcvkxMO5piEW3JAhFhw/exec';
   var boot = document.getElementById('boot');
   function ready() { if (!boot) return; boot.className = 'gone'; var b = boot; boot = null; setTimeout(function () { b.remove(); }, 300); }
@@ -141,8 +145,8 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   window.addEventListener('message', function (e) { if (e.data === 'telarete-alive') alive = true; if (e.data === 'telarete-fallback' && opened === 'new') openGoogle(1); });
-  function openGoogle(fb) { opened = 'google'; frame.src = APP + QS + (fb ? '&fb=1' : ''); }
-  function openNew() { opened = 'new'; frame.src = 'app.html' + QS; setTimeout(function () { if (!alive && opened === 'new') openGoogle(1); }, 12000); }
+  function openGoogle(fb) { opened = 'google'; frame.src = APP + QS + wq() + (fb ? '&fb=1' : ''); }
+  function openNew() { opened = 'new'; frame.src = 'app.html' + QS + wq(); setTimeout(function () { if (!alive && opened === 'new') openGoogle(1); }, 12000); }
   // One-time hand-off: the Google copy kept your saved data (who you are, tips you've seen…) in Google's corner of the phone. A hidden Google copy sends it here once.
   // If this phone doesn't know who you are yet (an icon without ?u=), wait for it before opening (up to 9 s, once); otherwise it happens quietly after the app is up.
   var HO = 'telHandoff', P = new URLSearchParams(location.search);
