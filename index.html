@@ -144,7 +144,9 @@
   });
   // v18.107 (Vince: "can you do all 4?" — faster loading): the app now loads from this site (app.html, kept on the phone by sw.js) and only asks Google's script for data.
   // If it hasn't started within 12 s (or ?old=1), the Google copy opens instead, exactly as before (fb=1 so it's counted). wrap=1 tells the app it's inside this page; t0 = when this page started.
-  var QS = (location.search ? location.search + '&' : '?') + 'wrap=1&t0=' + T0, frame = document.getElementById('app'), alive = false, opened = '';
+  // v18.164 (Decide 173, row 364: "the top part seems to be cut off"): an iframe can't read the status-bar height, so this page measures it and passes it on (sat).
+  var SAT = 0; try { var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top)'; document.body.appendChild(pr); SAT = Math.round(parseFloat(getComputedStyle(pr).paddingTop) || 0); pr.parentNode.removeChild(pr); } catch (e) {}
+  var QS = (location.search ? location.search + '&' : '?') + 'wrap=1&t0=' + T0 + (SAT > 0 ? '&sat=' + SAT : ''), frame = document.getElementById('app'), alive = false, opened = '';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   window.addEventListener('message', function (e) { if (e.data === 'telarete-alive') alive = true; if (e.data === 'telarete-fallback' && opened === 'new') openGoogle(1); });
