@@ -100,6 +100,9 @@
     navigator.geolocation.getCurrentPosition(function (p) { tell({ ok: true, la: p.coords.latitude, lo: p.coords.longitude, acc: p.coords.accuracy }); },
       function (er) { tell({ ok: false, err: er && er.code === 1 ? 'denied' : er && er.code === 3 ? 'timeout' : 'unavailable' }); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 });
   });
+  // v18.180: Android browsers offer an install prompt; keep it so the app's "Put Telarete on your Home Screen" button can open it. iPhone has none, so telInstall answers '' and the app shows the steps.
+  var bip = null; window.addEventListener('beforeinstallprompt', function (e) { bip = e; });
+  window.telInstall = function () { var b = bip; bip = null; if (!b) return Promise.resolve(''); return Promise.resolve(b.prompt()).then(function () { return b.userChoice; }).then(function (c) { return (c && c.outcome) || ''; }).catch(function () { return ''; }); };
   // v18.54 real phone notifications. The permission question must be asked by this page (not from inside the app's frame), so the app asks us to show a bar
   // and the tap on "Turn on" happens here. The subscription goes back to the app, which saves it with the Telarete script.
   var swReg = null, pushSrc = null;
